@@ -1,0 +1,16 @@
+{
+  "name": "tuntun-journal",
+  "version": "3.0.0",
+  "private": true,
+  "description": "豚豚日记 · 本机同学互助",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node verify09.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

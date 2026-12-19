@@ -1,0 +1,8 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "$ErrorActionPreference='Stop'; $nodes=@((Join-Path $env:ProgramFiles 'nodejs\node.exe'),'node.exe'); $exe=$null; foreach($n in $nodes){if(Get-Command $n -ErrorAction SilentlyContinue){if([int](& $n -p 'process.versions.node.split(String.fromCharCode(46))[0]') -ge 24){$exe=$n;break}}}; if(!$exe){throw 'Node.js 24 or later is required.'}; if(!$env:TUNTUN_PORT){$env:TUNTUN_PORT='8616'}; $port=[int]$env:TUNTUN_PORT; if($port -lt 1024 -or $port -gt 65535){throw 'Invalid port'}; $url='http://127.0.0.1:'+$port; $pidFile=if($env:TUNTUN_DATA){Join-Path $env:TUNTUN_DATA ('tt16-'+$port+'.pid')}else{Join-Path $env:LOCALAPPDATA 'tt16-local.pid'}; function Test-TuntunReady {try {return (Invoke-RestMethod -Uri ($url+'/health') -TimeoutSec 2) -eq 'tuntun16-ready'} catch {return $false}}; if(!(Test-TuntunReady)){if($env:TUNTUN_DATA){New-Item -ItemType Directory -Force -Path $env:TUNTUN_DATA | Out-Null}; $proc=Start-Process -PassThru -FilePath $exe -ArgumentList 'server.cjs' -WorkingDirectory (Get-Location).Path -WindowStyle Hidden; for($i=0;$i -lt 25;$i++){Start-Sleep -Milliseconds 200; if($proc.HasExited){throw 'Port unavailable or startup failed'}; if(Test-TuntunReady){$proc.Id | Set-Content -Encoding ascii -LiteralPath $pidFile;break}}}; if(!(Test-TuntunReady)){throw 'Could not start local service.'}; try{$edition=(Invoke-RestMethod -Uri ($url+'/version') -TimeoutSec 2).edition}catch{$edition='old'}; if($edition -ne 'tt16-09'){throw 'Restart the previous version before using this build.'}; if(!$env:TUNTUN_HEADLESS){Start-Process $url}; Write-Host $url"
+if errorlevel 1 (
+ if not defined TUNTUN_HEADLESS pause
+ exit /b 1
+)

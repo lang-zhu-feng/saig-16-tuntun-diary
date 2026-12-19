@@ -1,0 +1,3 @@
+@echo off
+setlocal
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "$port=if($env:TUNTUN_PORT){[int]$env:TUNTUN_PORT}else{8616}; $f=if($env:TUNTUN_DATA){Join-Path $env:TUNTUN_DATA ('tt16-'+$port+'.pid')}else{Join-Path $env:LOCALAPPDATA 'tt16-local.pid'}; if(Test-Path $f){$expected=[int](Get-Content $f); $owner=Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort $port -State Listen -ErrorAction SilentlyContinue; if($owner.OwningProcess -eq $expected -and (Get-Process -Id $expected).Name -eq 'node' -and (Invoke-RestMethod ('http://127.0.0.1:'+$port+'/health')) -eq 'tuntun16-ready'){Stop-Process -Id $expected; Remove-Item -LiteralPath $f}}"
